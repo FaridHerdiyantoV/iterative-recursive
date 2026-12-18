@@ -15,7 +15,6 @@ st.write(
 st.header("1. Jumlah kelompok")
 file = st.file_uploader("Unggah StudentsPerformance.csv (opsional)", type="csv")
 
-n_group = 5
 if file is not None:
     df = pd.read_csv(file)
     st.write(f"Dataset: {len(df)} baris, {len(df.columns)} kolom.")
@@ -47,7 +46,14 @@ revision = int(st.slider("Pengulangan per pengukuran (median)", 1, 15, 5))
 if st.button("Jalankan"):
     step = max(1, n_max // dot)
     size = sorted(set([1, n_max] + list(range(step, n_max + 1, step))))
-    selected_algorithm = ["Iterative", "Recursive"] if options == "Keduanya" else [options]
+
+    if options == "Keduanya":
+        selected_algorithm  = ["Iterative", "Recursive"]
+    elif options == "Iterative":
+        selected_algorithm = ["Iterative"]
+    else:
+        selected_algorithm = ["Recursive"]
+            
     with st.spinner("Mengukur running time..."):
         try:
             result = run_experiment(size, selected_algorithm, revision)

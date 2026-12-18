@@ -33,7 +33,8 @@ def measure_time(function, n: int, revision: int = 5) -> float:
 def _experiment(size, options, revision):
     line = []
     for n in size:
-        if len(options) == 2 and iterative_factorial(n) != recursive_factorial(n):
+        if (set(options) == {"Iterative", "Recursive"}
+                and iterative_factorial(n) != recursive_factorial(n)):
             raise ValueError(f"Iterative and recursive results differ in n={n}")
         data = {"n": n}
         for name in options:
@@ -42,6 +43,9 @@ def _experiment(size, options, revision):
     return line
 
 def run_experiment(size, options, revision=5):
+    if not size:
+        return []
+
     sys.setrecursionlimit(max(sys.getrecursionlimit(), max(size) + 1000))
     container = {}
 
