@@ -3,15 +3,20 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
+import io
 
 from algoritma import iterative_factorial, run_experiment
 
-DATA_PATH = Path(__file__).parent / "data" / "Students_Performance.csv"
+DATA_PATH = Path(__file__).parent / "data" / "StudentsPerformance.csv"
 
 
 @st.cache_data
 def load_data(source):
-    return pd.read_csv(source)
+    df = pd.read_csv(source)
+    if df.shape[1] == 1 and "," in str(df.columns[0]):
+        text = "\n".join([str(df.columns[0])] + df.iloc[:, 0].astype(str).tolist())
+        df = pd.read_csv(io.StringIO(text))
+    return df
 
 st.set_page_config(page_title="Faktorial: Iterative vs Recursive", layout="wide")
 
