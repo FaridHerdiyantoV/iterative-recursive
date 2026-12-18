@@ -1,8 +1,17 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
 from algoritma import iterative_factorial, run_experiment
+
+DATA_PATH = Path(__file__).parent / "data" / "Students_Performance.csv"
+
+
+@st.cache_data
+def load_data(source):
+    return pd.read_csv(source)
 
 st.set_page_config(page_title="Faktorial: Iterative vs Recursive", layout="wide")
 
@@ -15,15 +24,26 @@ st.write(
 st.header("1. Jumlah kelompok")
 file = st.file_uploader("Unggah StudentsPerformance.csv (opsional)", type="csv")
 
+df = None
 if file is not None:
-    df = pd.read_csv(file)
+    df = load_data(file)
+    st.caption(f"Menggunakan dataset yang di-upload: {file.name}")
+elif DATA_PATH.exists():
+    df = load_data(DATA_PATH)
+    st.caption(f"Menggunakan dataset bawaan: {DATA_PATH.name}")
+
+if df is not None:
     st.write(f"Dataset: {len(df)} baris, {len(df.columns)} kolom.")
-    st.write("Nilai kosong per kolom:", int(df.isna().sum().sum()))
-    column = list(df.columns)
-    innate = column.index("race/ethnicity") if "race/ethnicity" in column else 0
-    column_options = st.selectbox("Kolom yang dipakai sebagai kelompok", column, index=innate)
+    st.write("Total nilai kosong:", int(df.isna().sum().sum()))
+    column_df = list(df.columns)
+    innate = column_df.index("race/ethnicity") if "race/ethnicity" in column_df else 0
+    column_options = st.selectbox("Kolom yang dipakai sebagai kelompok", column_df, index=innate)
     n_group = int(df[column_options].nunique())
 else:
+    st.warning(
+        f"Dataset bawaan tidak ditemukan di {DATA_PATH}. "
+        "Unggah file CSV atau isi jumlah kelompok secara manual."
+    )
     n_group = int(st.number_input("Jumlah kelompok (manual)", 1, 10000, 5))
 
 st.metric("Jumlah kelompok (n)", n_group)
@@ -32,8 +52,11 @@ if n_group <= 20:
 else:
     st.info(f"{n_group}! terlalu besar untuk ditampilkan penuh.")
 
-
 st.header("2. Pengaturan eksperimen")
+st.caption(
+    "Jumlah kelompok di atas hanya menentukan kasus nyata (n!). Eksperimen running time "
+    "memakai ukuran input terpisah yang jauh lebih besar agar perbedaan kedua algortima terlihat."
+)
 col1, col2, col3 = st.columns(3)
 with col1:
     options = st.selectbox("Algoritma", ["Iterative", "Recursive", "Keduanya"])
@@ -53,7 +76,7 @@ if st.button("Jalankan"):
         selected_algorithm = ["Iterative"]
     else:
         selected_algorithm = ["Recursive"]
-            
+
     with st.spinner("Mengukur running time..."):
         try:
             result = run_experiment(size, selected_algorithm, revision)
@@ -83,3 +106,4 @@ if "tabel" in st.session_state:
     axis.grid(True, alpha=0.3)
     axis.legend()
     st.pyplot(picture)
+    plt.close(picture)
