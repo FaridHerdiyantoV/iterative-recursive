@@ -4,12 +4,12 @@ import streamlit as st
 
 from algoritma import iterative_factorial, run_experiment
 
-st.set_page_config(page_title="Faktorial: Iteratif vs Rekursif", layout="wide")
+st.set_page_config(page_title="Faktorial: Iterative vs Recursive", layout="wide")
 
-st.title("Urutan Presentasi Kelompok: Faktorial Iteratif vs Rekursif")
+st.title("Urutan Presentasi Kelompok: Faktorial Iterative vs Recursive")
 st.write(
     "Menghitung banyaknya kemungkinan urutan presentasi n kelompok (n!) dan "
-    "membandingkan running time algoritma iteratif dengan rekursif."
+    "membandingkan running time algoritma iterative dengan recursive."
 )
 
 st.header("1. Jumlah kelompok")
@@ -37,7 +37,7 @@ else:
 st.header("2. Pengaturan eksperimen")
 col1, col2, col3 = st.columns(3)
 with col1:
-    options = st.selectbox("Algoritma", ["Iteratif", "Rekursif", "Keduanya"])
+    options = st.selectbox("Algoritma", ["Iterative", "Recursive", "Keduanya"])
 with col2:
     n_max = int(st.number_input("Ukuran input maksimum (n)", 1, 10000, 1000))
 with col3:
@@ -59,8 +59,8 @@ if st.button("Jalankan"):
 
 if "tabel" in st.session_state:
     tabel = st.session_state["tabel"].copy()
-    if {"Iteratif (ms)", "Rekursif (ms)"} <= set(tabel.columns):
-        tabel["Rasio Rekursif/Iteratif"] = tabel["Rekursif (ms)"] / tabel["Iteratif (ms)"]
+    if {"Iterative (ms)", "Recursive (ms)"} <= set(tabel.columns):
+        tabel["Rasio Recursive/Iterative"] = tabel["Recursive (ms)"] / tabel["Iterative (ms)"]
 
     st.header("3. Tabel running time")
     st.dataframe(tabel, width="stretch")
@@ -73,7 +73,7 @@ if "tabel" in st.session_state:
             axis.plot(tabel["n"], tabel[column], marker="o", label=column.replace(" (ms)", ""))
     axis.set_xlabel("Ukuran input (n)")
     axis.set_ylabel("Running time (ms)")
-    axis.set_title("Running time faktorial: iteratif vs rekursif")
+    axis.set_title("Running time faktorial: iterative vs recursive")
     axis.grid(True, alpha=0.3)
     axis.legend()
     st.pyplot(picture)
